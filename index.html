@@ -46,7 +46,7 @@ const FIREBASE_CONFIG={
   apiKey:"AIzaSyCJiXMyhHFOMrd9R4h8hYl9J9gKWHMxSKU",
   authDomain:"squadron455.firebaseapp.com",
   projectId:"squadron455",
-  storageBucket:"squadron455.firebasestorage.app",
+  storageBucket:"quadron455.firebasestorage.app",
   messagingSenderId:"923310605095",
   appId:"1:923310605095:web:d2c1487a4e70f1acad5f02"
 };
@@ -54,8 +54,12 @@ const FIREBASE_CONFIG={
 async function initFb(){
   if(!FIREBASE_CONFIG.projectId||FIREBASE_CONFIG.projectId.includes("請"))throw new Error("尚未填入 Firebase 設定，請依教學步驟 3 修改 index.html");
   firebase.initializeApp(FIREBASE_CONFIG);
-  const f=firebase.firestore();f.settings({ignoreUndefinedProperties:true});return f;
+  const f=firebase.firestore();f.settings({ignoreUndefinedProperties:true,experimentalAutoDetectLongPolling:true});return f;
 }
+let net=0;
+function netOk(){net=1;const b=document.getElementById('net');if(b)b.remove()}
+setTimeout(()=>{if(!net&&!document.getElementById('net')){const b=document.createElement('div');b.id='net';b.style.cssText='position:fixed;top:0;left:0;right:0;background:#c62828;color:#fff;padding:10px;z-index:50;text-align:center';b.textContent='無法連線到雲端資料庫：目前資料只存在這台裝置，其他人看不到。請檢查網路或 Firebase 設定。';document.body.appendChild(b)}},8000);
+const T8=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('無法連線到雲端資料庫，資料尚未同步')),8000))]);
 const dlShim={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"}));a.download=filename;document.body.appendChild(a);a.click();a.remove()}};
 </script>
 <div id="app"></div><div id="md"></div>
@@ -204,7 +208,7 @@ const REV={};for(const k in COL)REV[COL[k]]=k;
 const ENT={students:'人員',cadre:'幹部',attendance:'點名',inspections:'檢查',rooms:'寢室',duties:'公差',tasks:'交辦',controls:'列管',ctlcats:'列管類別',transfers:'異動'};
 const canA=c=>me&&(me.admin||c.rs.some(r=>['實習中隊長','實習訓導'].includes(r.role)));
 function lg(act,c,id,o,n){if(c==='logs'||c==='reports'||!me||!db0)return;const j=v=>v==null?null:JSON.stringify(v).slice(0,1500);db0.collection('logs').add({ts:Date.now(),by:me.admin?'系統管理者(455000)':me.name+'('+pad(me.sn)+')',act,ent:ENT[c]||c,eid:String(id),old:j(o),new:j(n)}).catch(()=>{})}
-function wrapDb(d){return{doc(p){const r=d.doc(p),[c,id]=p.split('/'),old=()=>S[REV[c]]&&S[REV[c]][id];return{set:async x=>{const o=old();await r.set(x);lg(o?'修改':'新增',c,id,o,x)},update:async x=>{const o=old();await r.update(x);lg('修改',c,id,o,x)},delete:async()=>{const o=old();await r.delete();lg('刪除',c,id,o)}}},collection(c){const r=d.collection(c);return{add:async x=>{const q=await r.add(x);lg('新增',c,q.id,null,x);return q}}}}}
+function wrapDb(d){return{doc(p){const r=d.doc(p),[c,id]=p.split('/'),old=()=>S[REV[c]]&&S[REV[c]][id];return{set:async x=>{const o=old();await T8(r.set(x));lg(o?'修改':'新增',c,id,o,x)},update:async x=>{const o=old();await T8(r.update(x));lg('修改',c,id,o,x)},delete:async()=>{const o=old();await T8(r.delete());lg('刪除',c,id,o)}}},collection(c){const r=d.collection(c);return{add:async x=>{const q=await T8(r.add(x));lg('新增',c,q.id,null,x);return q}}}}}
 function task(){const L=Object.values(S.tk).filter(x=>!RF.ts||x.status===RF.ts).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
  return'<div class="f"><button class="btn" data-a="tn">新增交辦事項</button><select data-m="tsf">'+opts([['','全部狀態'],['待辦','待辦'],['進行中','進行中'],['已完成','已完成']],RF.ts)+'</select></div><div style="height:8px"></div>'+(L.map(x=>{const s=S.st[x.as],od=x.due&&x.due<today()&&x.status!=='已完成';return'<div class="card"><b>'+esc(x.title)+'</b> <span class="tag '+(x.status==='已完成'?'ok':od?'bd':'wa')+'">'+(od?'逾期｜':'')+x.status+'</span><div>'+esc(x.desc||'')+'</div><div class="mu">'+(x.due?'期限 '+x.due+'｜':'')+'承辦 '+(s?esc(s.name)+'（'+cn(s.cls)+'）':'未指定')+'｜交辦 '+esc(x.by)+'｜'+fmt(x.ts)+'</div><div class="f" style="margin-top:6px">'+['待辦','進行中','已完成'].filter(t=>t!==x.status).map(t=>'<button class="btn s" data-a="tst" data-x="'+x.id+'|'+t+'">'+(t==='已完成'?'標記完成':'改為'+t)+'</button>').join('')+'</div></div>'}).join('')||'<div class="card">尚未建立</div>')}
 function ctl(){const cats=Object.values(S.cc).sort((a,b)=>a.order-b.order),all=Object.values(S.ct),on=all.filter(x=>x.status==='列管中'),L=all.filter(x=>(!RF.cs||x.status===RF.cs)&&(!RF.cc||x.cat===RF.cc)).sort((a,b)=>b.start.localeCompare(a.start));
@@ -301,5 +305,5 @@ document.addEventListener('input',e=>{const m=e.target.dataset.m;if(!m)return;co
 document.addEventListener('change',e=>{const m=e.target.dataset.m,v=e.target.value;if(!m)return;
  if(m==='tsf'){RF.ts=v;render()}else if(m==='cfs'){RF.cs=v;render()}else if(m==='cfc'){RF.cc=v;render()}else if(m==='rs'){RF.sq=v;RF.c='';render()}else if(m==='rc'){RF.c=v;$('#lst').innerHTML=listHtml()}else if(m==='dt'){D.date=v||today();D.type='';render()}else if(m==='rm'){IF.room=v}else if(m==='isq'){IF.sq=+v;IF.cls=SQ[+v][0];IF.mk={};render()}else if(m==='icl'){IF.cls=v==='F'?'F':+v;IF.mk={};render()}
  else if(m==='file'&&e.target.files[0])e.target.files[0].text().then(t=>$('#ct').value=t)});
-(async()=>{try{const c=await initFb();dl=dlShim;db0=c;db=c&&wrapDb(c);if(db0)for(const k in COL)(k==='lg'?db0.collection('logs').orderBy('ts','desc').limit(200):db0.collection(COL[k])).onSnapshot(q=>{S[k]={};q.docs.forEach(d=>S[k][d.id]=Object.assign({},d.data(),{id:d.id}));ready[k]=1;tick()},e=>{ready[k]=1;err=e.message||'';tick()})}catch(e){err=String(e)}render();setTimeout(()=>{Object.keys(COL).forEach(k=>ready[k]=1);render()},10000)})();
+(async()=>{try{const c=await initFb();dl=dlShim;db0=c;db=c&&wrapDb(c);if(db0)for(const k in COL)(k==='lg'?db0.collection('logs').orderBy('ts','desc').limit(200):db0.collection(COL[k])).onSnapshot({includeMetadataChanges:true},q=>{if(!q.metadata.fromCache)netOk();S[k]={};q.docs.forEach(d=>S[k][d.id]=Object.assign({},d.data(),{id:d.id}));if(!q.metadata.fromCache)ready[k]=1;tick()},e=>{ready[k]=1;err=e.message||'';M('<h3>資料庫連線失敗</h3><p>'+esc(err)+'</p><p class="mu">請依教學檢查 Firebase 規則與設定</p>');tick()})}catch(e){err=String(e)}render();setTimeout(()=>{Object.keys(COL).forEach(k=>ready[k]=1);render()},10000)})();
 </script></body></html>
