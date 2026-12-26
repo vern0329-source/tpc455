@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>455中隊管理系統</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--tx:#17202e;--mu:#5d6778;--nv:#14284b;--ln:#d9dee7;--ok:#1f8f4e;--wa:#d98a00;--bd:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1520;--card:#1a2332;--tx:#e8edf5;--mu:#97a3b6;--nv:#5b82c9;--ln:#2d3a50}}
+:root[data-theme="dark"]{--bg:#0f1520;--card:#1a2332;--tx:#e8edf5;--mu:#97a3b6;--nv:#5b82c9;--ln:#2d3a50}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{background:#14284b;color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1}header small{opacity:.8}
+nav{display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--ln);z-index:4}
+nav button{flex:none;border:0;background:none;color:var(--mu);padding:12px 14px;font-size:15px;border-bottom:3px solid transparent}
+nav button.on{color:var(--nv);border-color:var(--nv);font-weight:700}
+main{padding:12px;max-width:1100px;margin:auto;padding-bottom:90px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:10px}
+.g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.n{font-size:28px;font-weight:700;color:var(--nv)}.mu{color:var(--mu);font-size:13px}
+h2{font-size:17px;margin:14px 0 8px}
+button,.b{font:inherit;cursor:pointer}
+.btn{background:var(--nv);color:#fff;border:0;border-radius:8px;padding:9px 14px}.btn.s{background:none;color:var(--nv);border:1px solid var(--nv)}.btn.r{background:var(--bd)}
+header .btn{background:#fff;color:#14284b;padding:6px 10px;font-size:14px}
+input,select,textarea{font:inherit;padding:9px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);width:100%;margin:3px 0}
+.f{display:flex;gap:6px;flex-wrap:wrap}.f>*{flex:1;min-width:110px;width:auto}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}th{background:var(--bg);position:sticky;top:0}
+tr[data-a]{cursor:pointer}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;background:var(--bg);color:var(--mu)}.tag.ok{background:#dff3e6;color:#176b3a}.tag.wa{background:#fdeccc;color:#8a5a00}.tag.bd{background:#fbdcdc;color:#9b1c1c}
+.row{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:10px}.row.miss{border-color:var(--wa);border-width:2px}
+.row .nm{font-size:22px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}.row .nm small{font-size:14px;color:var(--mu);font-weight:400}
+.bt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.m{border:2px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:10px;min-height:54px;font-size:19px;font-weight:600;padding:4px}
+.m.on{color:#fff;border-color:transparent}.m.on.ok{background:var(--ok)}.m.on.lv{background:var(--wa)}.m.on.bd{background:var(--bd)}
+.m.w{width:100%;margin-top:8px;min-height:58px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:6}.bar .btn{flex:1;font-size:18px;padding:13px}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.mb{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.mb h3{margin:0 0 8px}.org{display:flex;gap:8px;flex-wrap:wrap}.org .card{flex:1;min-width:130px;text-align:center;margin:0}.org b{font-size:19px}
+.login{max-width:360px;margin:12vh auto;padding:0 16px;text-align:center}.login input{font-size:24px;text-align:center;letter-spacing:2px}
+.dm{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}.bed{border:1px solid var(--ln);border-radius:8px;padding:6px;font-size:14px;text-align:center;background:var(--bg)}.bed.u{background:#dff3e6;color:#17402a}
+.chs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.ch{border:2px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:99px;min-height:46px;padding:0 16px;font-size:16px}.ch.on{background:var(--nv);border-color:var(--nv);color:#fff}.two{display:grid;gap:10px;margin-top:8px}@media(min-width:900px){.two{grid-template-columns:1fr 1fr;align-items:start}.pvc{position:sticky;top:60px}}
+</style></head><body><script>
+// ===== 請把 Firebase 設定貼在下面這一段（教學步驟 3）=====
+const FIREBASE_CONFIG={
+  apiKey:"請貼上",
+  authDomain:"請貼上",
+  projectId:"請貼上",
+  storageBucket:"請貼上",
+  messagingSenderId:"請貼上",
+  appId:"請貼上"
+};
+// ===== 以上為設定區，其餘請勿修改 =====
+async function initFb(){
+  if(!FIREBASE_CONFIG.projectId||FIREBASE_CONFIG.projectId.includes("請"))throw new Error("尚未填入 Firebase 設定，請依教學步驟 3 修改 index.html");
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const f=firebase.firestore();f.settings({ignoreUndefinedProperties:true});return f;
+}
+const dlShim={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"}));a.download=filename;document.body.appendChild(a);a.click();a.remove()}};
+</script>
+<div id="app"></div><div id="md"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SQ={1:[1,2,3,4,5,6,7],2:[8,9,10,11,12,13,14,'F'],3:[15,16,17,18,19,20]},CL=[].concat(SQ[1],SQ[2],SQ[3]);
+const sqOf=c=>SQ[1].includes(c)?1:SQ[2].includes(c)?2:3,cn=c=>c==='F'?'女生建':'第'+c+'班',sqn=['','第一區隊','第二區隊','第三區隊'];
+const PR=[[1,48,'18'],[49,98,'33'],[99,148,'34'],[149,198,'35'],[199,250,'36']],prof=n=>(PR.find(r=>n>=r[0]&&n<=r[1])||[0,0,''])[2];
+const pad=n=>String(n).padStart(3,'0'),FULL=['實習中隊長','實習訓導','實習事務員','實習區隊長'],ROLES=FULL.concat('實習班長');
+const COL={st:'students',cad:'cadre',att:'attendance',ins:'inspections',room:'rooms',duty:'duties',tk:'tasks',ct:'controls',cc:'ctlcats',lg:'logs',rp:'reports',ck:'checks'};
+let db,db0,dl,S={st:{},cad:{},att:{},ins:{},room:{},duty:{},tk:{},ct:{},cc:{},lg:{},rp:{},ck:{}},ready={},me=null,mode='',view='dash',err='';
+const today=()=>new Date().toLocaleDateString('sv');
+let D={date:today(),type:'',cls:null},DR={},IMP=null,IF={t:'服',sq:1,cls:1,mk:{},room:'',r:{寢室:{ok:1,n:''},盥洗室:{ok:1,n:''}},desc:''},QF={},RF={q:'',sq:'',c:''},PEND=null;
+const stus=()=>Object.values(S.st).sort((a,b)=>a.sn-b.sn),cs=c=>stus().filter(s=>s.cls===c);
+const rolesOf=sn=>Object.values(S.cad).filter(c=>c.sn===sn&&c.status==='現任');
+const M=h=>{$('#md').innerHTML=h?'<div class="ov"><div class="mb">'+h+'</div></div>':''};
+const ask=(m,fn)=>{PEND=fn;M('<h3>'+esc(m)+'</h3><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="yes">確認</button></div>')};
+const opts=(a,sel)=>a.map(([v,t])=>'<option value="'+esc(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+esc(t)+'</option>').join('');
+const clsOpts=sel=>opts(CL.map(c=>[c,cn(c)]),sel);
+const fmt=t=>new Date(t).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const dl_=async(f,t)=>{try{await dl.save({filename:f,data:'\ufeff'+t});lg('匯出','匯出',f)}catch(e){toast('未能下載')}};
+const toast=m=>{M('<h3>'+esc(m)+'</h3><button class="btn" data-a="cl" style="width:100%">好</button>')};
+// ---- attendance rules
+const ses=d=>[[],['早點名'],['早點名','晚點名'],['早點名','晚點名'],['早點名','晚點名'],['早點名'],[],['收假點名']].map((x,i)=>i)&&({0:['收假點名'],1:['早點名','晚點名'],2:['早點名','晚點名'],3:['早點名','晚點名'],4:['早點名','晚點名'],5:['早點名'],6:[]})[new Date(d+'T00:00').getDay()];
+const need=(c,d,t)=>!(c==='F'&&(t==='收假點名'||(t==='晚點名'&&new Date(d+'T00:00').getDay()===2)));
+const key=c=>D.date+'_'+D.type+'_'+c,recs=k=>DR[k]||(S.att[k]||{}).recs||{};
+const present=k=>Object.values((S.att[k]||{}).recs||{}).filter(r=>r.s==='實到').length;
+const sumCls=c=>{const k=key(c),a=S.att[k],n=cs(c).length,rep=a&&(a.state==='submitted'||a.state==='confirmed');return{k,n,a,rep,p:rep?present(k):0}};
+// ---- login / roles
+function tryLogin(a){if(!/^455\d{3}$/.test(a))return'帳號格式：455＋3位學號，例如 455001';const sn=+a.slice(3);
+ if(sn===0)me={sn:0,name:'系統管理者',admin:1};else{const s=S.st[sn];if(!s)return Object.keys(S.st).length?'查無此帳號':'尚未匯入名冊，請以 455000 登入匯入';me={sn,name:s.name,admin:0}}
+ try{localStorage.setItem('a',a)}catch(e){};mode='';return''}
+function ctx(){if(!me)return{};const rs=me.admin?[{role:'實習中隊長'}]:rolesOf(me.sn);const isF=rs.some(r=>FULL.includes(r.role)),bz=rs.find(r=>r.role==='實習班長');
+ if(!mode||(mode==='bz'&&!bz)||(mode==='full'&&!isF&&!bz))mode=isF?'full':bz?'bz':'none';return{rs,isF,bz}}
+// ---- render
+let T;const tick=()=>{clearTimeout(T);T=setTimeout(render,60)};
+function render(){const y=scrollY,root=$('#app');
+ if(!db){root.innerHTML='<div class="login"><h2>455中隊管理系統</h2><p>'+esc(err||'資料庫無法使用')+'</p></div>';return}
+ if(Object.keys(COL).some(k=>!ready[k])){root.innerHTML='<div class="login"><p>載入中…</p>'+(err?'<p class="mu">'+esc(err)+'</p>':'')+'</div>';return}
+ if(!me){let a='';try{a=localStorage.getItem('a')||''}catch(e){};if(a&&!window.noauto&&!tryLogin(a))return render()}
+ if(!me){root.innerHTML='<div class="login"><h2>455中隊管理系統</h2><p class="mu">警專45期5隊</p><input id="acct" inputmode="numeric" placeholder="輸入帳號" maxlength="6"><button class="btn" data-a="login" style="width:100%;padding:13px;font-size:18px;margin-top:8px">登入</button><p id="le" style="color:var(--bd)"></p></div>';return}
+ const c=ctx(),lab=c.rs.map(r=>r.role).join('、')||'非幹部';
+ let h='<header><h1>455中隊管理系統<br><small>'+esc(me.name)+'｜'+esc(lab)+'</small></h1>'+(c.bz&&mode!=='none'?'<button class="btn" data-a="tog">'+(c.isF?'切換職務':mode==='bz'?'值星':'返回點名')+'</button>':'')+'<button class="btn" data-a="out">登出</button></header>';
+ if(mode==='none')h+='<main><div class="card"><h2>無法使用</h2>非實習幹部帳號無法使用本系統。</div></main>';
+ else if(mode==='bz')h+='<main>'+attClass(c.bz.cls,1)+'</main>';
+ else{const nav=c.isF?[['dash','儀表板'],['stu','人員名單'],['cad','實習幹部'],['duty','公差勤務'],['att','早晚點名'],['dorm','寢室管理'],['ins','服儀內務'],['task','交辦事項'],['chk','查寢'],['rpt','集合報告詞']].concat(canA(c)?[['ctl','列管人員'],['log','操作紀錄']]:[]):[['att','早晚點名']];if(!nav.some(n=>n[0]===view))view=nav[0][0];
+  h+='<nav>'+nav.map(n=>'<button class="'+(view===n[0]?'on':'')+'" data-a="nav" data-x="'+n[0]+'">'+n[1]+'</button>').join('')+'</nav><main>'+({dash,stu,cad,duty,att,dorm,ins,task,ctl,log:logv,chk,rpt:rptv}[view])()+'</main>'}
+ root.innerHTML=h;scrollTo(0,y)}
+function dash(){const a=stus(),f=a.filter(s=>s.cls==='F').length;if(!a.length)return'<div class="card">尚未匯入資料。請至「人員名單」匯入名冊。</div>';
+ let h='<div class="g"><div class="card"><div class="mu">現有人數</div><div class="n">'+a.length+'</div></div><div class="card"><div class="mu">男</div><div class="n">'+(a.length-f)+'</div></div><div class="card"><div class="mu">女</div><div class="n">'+f+'</div></div></div><h2>區隊</h2><div class="g">'+[1,2,3].map(q=>'<div class="card"><div class="mu">'+sqn[q]+'</div><div class="n">'+a.filter(s=>sqOf(s.cls)===q).length+'</div></div>').join('')+'</div><h2>建制班</h2><div class="g">'+CL.map(c=>'<div class="card"><div class="mu">'+cn(c)+'</div><div class="n">'+cs(c).length+'</div></div>').join('')+'</div><h2>教授班</h2><div class="g">'+['18','33','34','35','36'].map(p=>'<div class="card"><div class="mu">'+p+'教授班</div><div class="n">'+a.filter(s=>s.prof===p).length+'</div></div>').join('')+'</div><h2>今日點名</h2>';
+ const t=ses(today());if(!t.length)h+='<div class="card">今日無點名</div>';
+ t.forEach(ty=>{let need_=0,p=0,un=0;CL.forEach(c=>{if(!need(c,today(),ty))return;const a_=S.att[today()+'_'+ty+'_'+c],n=cs(c).length;need_+=n;if(a_&&(a_.state==='submitted'||a_.state==='confirmed'))p+=present(today()+'_'+ty+'_'+c);else if(n)un++});
+  h+='<div class="card"><b>'+ty+'</b><div class="g"><div><div class="mu">應到</div><div class="n">'+need_+'</div></div><div><div class="mu">實到</div><div class="n">'+p+'</div></div><div><div class="mu">未回報班級</div><div class="n">'+un+'</div></div></div></div>'});return h}
+// ---- roster
+function listRows(){const q=RF.q.trim();return stus().filter(s=>(!q||s.name.includes(q)||String(s.sn).includes(q)||pad(s.sn).includes(q))&&(!RF.sq||sqOf(s.cls)==RF.sq)&&(!RF.c||String(s.cls)===RF.c))}
+function listHtml(){const r=listRows();return'<div class="mu">共 '+r.length+' 人</div><div class="tw"><table><tr><th>學號</th><th>姓名</th><th>教授班</th><th>建制班</th><th>區隊</th><th>寢室</th><th>床位</th></tr>'+(r.map(s=>'<tr data-a="sd" data-x="'+s.sn+'"><td>'+pad(s.sn)+'</td><td>'+esc(s.name)+'</td><td>'+s.prof+'</td><td>'+cn(s.cls)+'</td><td>'+sqn[sqOf(s.cls)]+'</td><td>'+(s.cls==='F'?'—':s.room||'')+'</td><td>'+(s.cls==='F'?'—':s.bed||'')+'</td></tr>').join('')||'<tr><td colspan=7>尚未匯入資料</td></tr>')+'</table></div>'}
+function stu(){return'<div class="f"><button class="btn" data-a="sf">新增人員</button><button class="btn s" data-a="im">匯入名冊</button><button class="btn s" data-a="ex">匯出名冊</button></div><div class="f" style="margin-top:8px"><input data-m="rq" placeholder="搜尋姓名／學號" value="'+esc(RF.q)+'"><select data-m="rs">'+opts([['','全部區隊'],[1,'第一區隊'],[2,'第二區隊'],[3,'第三區隊']],RF.sq)+'</select><select data-m="rc"><option value="">全部班級</option>'+clsOpts(RF.c)+'</select></div><div id="lst" class="card" style="margin-top:8px">'+listHtml()+'</div>'}
+// ---- cadre
+function cad(){const cur=Object.values(S.cad).filter(c=>c.status==='現任'),old=Object.values(S.cad).filter(c=>c.status!=='現任'),nm=sn=>(S.st[sn]||{}).name||'—';
+ const card=(t,l)=>'<div class="card"><div class="mu">'+esc(t)+'</div><b>'+esc(l)+'</b></div>',by=r=>cur.filter(c=>c.role===r);
+ const one=r=>by(r).length?by(r).map(c=>card(r,nm(c.sn))).join(''):card(r,'尚未任命');
+ let h='<div class="f"><button class="btn" data-a="cf">新增幹部任職</button></div><h2>現任幹部組織</h2><div class="org">'+one('實習中隊長')+one('實習訓導')+one('實習事務員')+'</div><h2>實習區隊長</h2><div class="org">'+(by('實習區隊長').map(c=>card('實習區隊長',nm(c.sn))).join('')||card('實習區隊長','尚未任命'))+'</div>';
+ [1,2,3].forEach(q=>{h+='<h2>'+sqn[q]+'　實習班長</h2><div class="org">'+SQ[q].map(c=>{const b=by('實習班長').filter(x=>x.cls===c);return card(cn(c),b.map(x=>nm(x.sn)).join('、')||'尚未任命')}).join('')+'</div>'});
+ const row=c=>'<tr><td>'+esc(nm(c.sn))+'</td><td>'+c.role+'</td><td>'+(c.cls?cn(c.cls):'')+'</td><td>'+(c.status==='現任'?'<button class="btn s" data-a="cx" data-x="'+c.id+'">卸任</button>':'<span class="tag">卸任</span>')+'</td></tr>';
+ return h+'<h2>現任名冊</h2><div class="card tw"><table>'+(cur.map(row).join('')||'<tr><td>尚未建立</td></tr>')+'</table></div><h2>歷任名冊</h2><div class="card tw"><table>'+(old.map(row).join('')||'<tr><td>尚無歷任紀錄</td></tr>')+'</table></div>'}
+// ---- duty
+function duty(){const d=Object.values(S.duty).sort((a,b)=>a.order-b.order);let h='<div class="f"><button class="btn" data-a="dn">新增類別</button>'+(d.length?'':'<button class="btn s" data-a="dseed">建立初始13類別</button>')+'</div>';
+ return h+d.map(c=>'<div class="card" style="'+(c.active===false?'opacity:.5':'')+'"><div class="f" style="align-items:center"><b style="flex:3">'+esc(c.name)+(c.active===false?'（停用）':'')+'</b><button class="btn s" data-a="dm" data-x="'+c.id+'">加人</button><button class="btn s" data-a="dt" data-x="'+c.id+'">'+(c.active===false?'啟用':'停用')+'</button></div>'+((c.members||[]).map(sn=>{const s=S.st[sn]||{name:'?',cls:''};return'<div style="padding:6px 0;border-top:1px solid var(--ln)">'+esc(s.name)+' <span class="mu">'+pad(sn)+'｜'+(s.cls?cn(s.cls):'')+(['班代','副班代'].includes(c.name)?'｜'+s.prof+'教授班':'')+'</span> <a href="#" data-a="dr" data-x="'+c.id+'|'+sn+'" style="float:right;color:var(--bd)">移除</a></div>'}).join('')||'<div class="mu">尚無人員</div>')+'</div>').join('')||'<div class="card">尚未建立</div>'}
+// ---- attendance
+function attClass(c,self){const t=ses(D.date),k=(D.type=D.type&&t.includes(D.type)?D.type:t[0]||'',key(c)),a=S.att[k],st=cs(c);
+ if(!D.type)return'<div class="card"><h2>'+cn(c)+'</h2>今日無點名。</div>';
+ let h='<div class="f" style="align-items:center"><h2 style="flex:2;margin:0">'+cn(c)+'</h2>'+(self?'':'<button class="btn s" data-a="bk">返回總覽</button>')+'</div><div class="f" style="margin:8px 0"><input type="date" data-m="dt" value="'+D.date+'">'+t.map(x=>'<button class="btn '+(x===D.type?'':'s')+'" data-a="ty" data-x="'+x+'">'+x+'</button>').join('')+'</div>';
+ if(!need(c,D.date,D.type))return h+'<div class="card">'+cn(c)+'此場次免點名</div>';
+ const rc=recs(k),ed=!!DR[k]||!a||a.state==='returned',done=st.filter(s=>rc[s.sn]).length,np=st.filter(s=>(rc[s.sn]||{}).s==='實到').length;
+ h+='<div class="card"><b style="font-size:20px">實到 '+np+' / 應到 '+st.length+'</b> <span class="tag '+(a&&a.state==='confirmed'?'ok':a&&a.state==='returned'?'bd':'wa')+'">'+({submitted:'已提交待確認',confirmed:'區隊長已確認',returned:'已退回：'+(a&&a.reason)}[a&&a.state]||'未提交')+'</span></div>';
+ if(!st.length)return h+'<div class="card">尚未匯入資料</div>';
+ if(ed)h+='<button class="btn s" data-a="all" data-x="'+k+'" style="width:100%;padding:13px;font-size:18px;margin-bottom:10px">全班標記實到</button>';
+ h+=st.map(s=>{const r=rc[s.sn],cur=r&&r.s;return'<div class="row '+(!cur&&ed?'miss':'')+'"><div class="nm">'+esc(s.name)+'<small>'+pad(s.sn)+'</small></div>'+(ed?'<div class="bt">'+[['實到','ok'],['事假','lv'],['病假','lv'],['喪假','lv']].map(([x,cl])=>'<button class="m '+(cur===x?'on '+cl:'')+'" data-a="mk" data-x="'+k+'|'+s.sn+'|'+x+'">'+x+'</button>').join('')+'</div><button class="m w '+(cur==='未到'?'on bd':'')+'" data-a="mk" data-x="'+k+'|'+s.sn+'|未到">未到'+(cur==='未到'?'：'+esc(r.n):'')+'</button>':'<div style="margin-top:6px"><span class="tag '+(cur==='實到'?'ok':cur==='未到'?'bd':'wa')+'" style="font-size:17px">'+(cur||'未填')+(cur==='未到'?'：'+esc(r.n):'')+'</span></div>')+'</div>'}).join('');
+ const canC=!self||(a&&a.state!=='confirmed');
+ h+='<div class="bar">'+(ed?'<button class="btn" data-a="sub" data-x="'+k+'|'+c+'">提交（已填 '+done+'/'+st.length+'）</button>':canC||!self?'<button class="btn s" data-a="cor" data-x="'+k+'">更正回報</button>':'')+'</div>';return h}
+function att(){if(D.cls!=null)return attClass(D.cls,0);const t=ses(D.date);D.type=t.includes(D.type)?D.type:t[0]||'';
+ let h='<div class="f"><input type="date" data-m="dt" value="'+D.date+'">'+t.map(x=>'<button class="btn '+(x===D.type?'':'s')+'" data-a="ty" data-x="'+x+'">'+x+'</button>').join('')+'</div>';if(!D.type)return h+'<div class="card" style="margin-top:8px">當日無點名</div>';
+ let N=0,P=0;const body=[1,2,3].map(q=>{let n=0,p=0,rows=SQ[q].filter(c=>need(c,D.date,D.type)).map(c=>{const m=sumCls(c);n+=m.n;p+=m.p;const stt=m.a?m.a.state:'';return'<tr data-a="oc" data-x="'+c+'"><td>'+cn(c)+'</td><td>'+m.n+'</td><td>'+m.p+'</td><td><span class="tag '+(stt==='confirmed'?'ok':stt==='returned'?'bd':'wa')+'">'+({submitted:'待確認',confirmed:'已確認',returned:'已退回'}[stt]||'未回報')+'</span></td><td>'+(stt==='submitted'?'<button class="btn" data-a="cf1" data-x="'+m.k+'">確認</button> <button class="btn r" data-a="rt" data-x="'+m.k+'">退回</button>':'')+'</td></tr>'}).join('');N+=n;P+=p;
+  return'<div class="card"><b>'+sqn[q]+'</b>　應到 <b>'+n+'</b>　實到 <b>'+p+'</b><div class="tw"><table><tr><th>班級</th><th>應到</th><th>實到</th><th>狀態</th><th></th></tr>'+rows+'</table></div></div>'}).join('');
+ const miss=[];CL.forEach(c=>{if(!need(c,D.date,D.type))return;const a=S.att[key(c)];Object.entries((a&&(a.state==='submitted'||a.state==='confirmed')?a.recs:{})).forEach(([sn,r])=>{if(r.s!=='實到'&&S.st[sn])miss.push('<tr><td>'+esc(S.st[sn].name)+'</td><td>'+cn(c)+'</td><td>'+r.s+'</td><td>'+esc(r.n||'')+'</td></tr>')})});
+ return h+'<div class="card" style="margin-top:8px"><b>中隊</b>　應到 <b class="n">'+N+'</b>　實到 <b class="n">'+P+'</b></div>'+body+'<h2>未實到名單</h2><div class="card tw"><table>'+(miss.join('')||'<tr><td>無</td></tr>')+'</table></div>'}
+// ---- dormitory
+function dorm(){const rs=Object.values(S.room).sort((a,b)=>a.no-b.no);let h='<div class="f"><button class="btn" data-a="rn">新增／修改寢室</button></div><div class="mu" style="margin:6px 0">女生建不納入寢室分配</div>';
+ return h+(rs.map(r=>{const occ={};stus().filter(s=>s.cls!=='F'&&s.room===r.no).forEach(s=>occ[s.bed]=s);let free=0,bs='';for(let b=1;b<=r.beds;b++){const o=occ[b];if(!o)free++;bs+='<div class="bed '+(o?'u':'')+'" data-a="bd" data-x="'+r.no+'|'+b+'"><b>'+b+'床</b><br>'+(o?esc(o.name):'空床')+'</div>'}
+  return'<div class="card"><b>第'+r.no+'寢</b> <span class="tag">'+r.loc+'</span> <span class="tag '+(free?'wa':'ok')+'">剩餘 '+free+' 床</span><div class="dm" style="margin-top:8px">'+bs+'</div></div>'}).join('')||'<div class="card">尚未建立寢室</div>')}
+// ---- inspections
+function ins(){const wk=new Date();wk.setHours(0,0,0,0);wk.setDate(wk.getDate()-((wk.getDay()+6)%7));const all=Object.values(S.ins),w=all.filter(x=>x.ts>=wk.getTime());
+ const sc=(l,v)=>'<div class="card"><div class="mu">'+l+'</div><div class="n">'+v+'</div></div>';
+ let h='<div class="g">'+sc('本週檢查次數',w.length)+sc('服儀檢查',w.filter(x=>x.type==='服儀').length)+sc('內務檢查',w.filter(x=>x.type==='內務').length)+sc('缺失項目數',w.reduce((a,x)=>a+x.defects,0))+sc('待認領整寢',all.filter(x=>x.claim==='待認領').length)+'</div>';
+ h+='<div class="f" style="margin:8px 0">'+[['服','服儀檢查'],['內','內務檢查'],['公','公共區域整潔']].map(([k,t])=>'<button class="btn '+(IF.t===k?'':'s')+'" data-a="it" data-x="'+k+'">'+t+'</button>').join('')+'</div><div class="card">';
+ const rooms=Object.values(S.room).sort((a,b)=>a.no-b.no),ro='<select data-m="rm"><option value="">選擇寢室</option>'+opts(rooms.map(r=>[r.no,'第'+r.no+'寢']),IF.room)+'</select>',tg=(ok,a,x)=>'<div class="f"><button class="m '+(ok?'on ok':'')+'" data-a="'+a+'" data-x="'+x+'|1">合格</button><button class="m '+(!ok?'on bd':'')+'" data-a="'+a+'" data-x="'+x+'|0">缺失</button></div>';
+ if(IF.t==='服'){const st=cs(IF.cls);h+='<div class="f"><select data-m="isq">'+opts([[1,'第一區隊'],[2,'第二區隊'],[3,'第三區隊']],IF.sq)+'</select><select data-m="icl">'+opts(SQ[IF.sq].map(c=>[c,cn(c)]),IF.cls)+'</select></div>'+(st.map(s=>{const m=IF.mk[s.sn]||{};return'<div class="row"><div class="nm">'+esc(s.name)+'<small>'+pad(s.sn)+'</small></div>頭髮'+tg(m.h!==0,'mh',s.sn+'|h')+'制服'+tg(m.u!==0,'mh',s.sn+'|u')+'<input data-m="mn" data-k="'+s.sn+'" placeholder="缺失說明" value="'+esc(m.n||'')+'"></div>'}).join('')||'尚未匯入資料')}
+ else if(IF.t==='內務')h+=ro+['寢室','盥洗室'].map(i=>'<div class="row"><b>'+i+'</b>'+tg(IF.r[i].ok,'mi',i)+'<input data-m="rn_'+i+'" placeholder="缺失說明" value="'+esc(IF.r[i].n)+'"></div>').join('');
+ else h+=ro+'<textarea data-m="desc" rows="3" placeholder="公共區域缺失內容">'+esc(IF.desc)+'</textarea>';
+ h+='<button class="btn" data-a="isv" style="width:100%;padding:13px;margin-top:8px">建立檢查紀錄</button></div>';
+ h+='<h2>查詢</h2><div class="card"><div class="f"><input type="date" id="q1" value="'+(QF.a||'')+'"><input type="date" id="q2" value="'+(QF.b||'')+'"><select id="q3">'+opts([['','全部類型'],['服儀','服儀'],['內務','內務'],['公共','公共區域']],QF.t)+'</select><select id="q4">'+opts([['','全部認領'],['待認領','待認領'],['已認領','已認領']],QF.c)+'</select><select id="q5"><option value="">全部班級</option>'+clsOpts(QF.cl)+'</select><select id="q6"><option value="">全部寢室</option>'+opts(rooms.map(r=>[r.no,'第'+r.no+'寢']),QF.r)+'</select><select id="q7">'+opts([['','全部結果'],['缺','有缺失'],['合','全部合格']],QF.s)+'</select><input id="q8" placeholder="檢查人員" value="'+esc(QF.p||'')+'"></div><button class="btn" data-a="qs">查詢</button></div>';
+ const L=all.filter(x=>(!QF.a||x.date>=QF.a)&&(!QF.b||x.date<=QF.b)&&(!QF.t||x.type===QF.t)&&(!QF.c||x.claim===QF.c)&&(!QF.cl||String(x.cls)===QF.cl)&&(!QF.r||String(x.room)===QF.r)&&(!QF.s||(QF.s==='缺'?x.defects>0:!x.defects))&&(!QF.p||x.by.includes(QF.p))).sort((a,b)=>b.ts-a.ts).slice(0,60);
+ return h+(L.map(x=>'<div class="card"><b>'+({服儀:'服儀檢查',內務:'內務檢查',公共:'公共區域整潔'})[x.type]+'</b> '+(x.cls?cn(x.cls):'')+(x.room?'第'+x.room+'寢':'')+' <span class="tag '+(x.defects?'bd':'ok')+'">缺失 '+x.defects+'</span>'+(x.claim?' <span class="tag '+(x.claim==='待認領'?'wa':'ok')+'">'+x.claim+(x.claimBy?'：'+esc(x.claimBy):'')+'</span>':'')+'<div class="mu">'+fmt(x.ts)+'｜檢查人員 '+esc(x.by)+'</div>'+x.items.filter(i=>!i.ok).map(i=>'<div>• '+esc(i.name?i.name+' ':'')+esc(i.item)+'：'+esc(i.n||'缺失')+'</div>').join('')+(x.desc?'<div>'+esc(x.desc)+'</div>':'')+(x.claim==='待認領'?'<button class="btn" data-a="cl2" data-x="'+x.id+'" style="margin-top:6px">認領</button>':'')+'</div>').join('')||'<div class="mu">尚無檢查紀錄</div>')}
+// ---- report generator + room check
+let R=null,CK={room:null,date:today()},CR={};
+const TPC=['長袖','短袖','長褲','短褲','外套'],EV=['短袖','短褲','長褲'],NB=['短袖','短褲'],TOP=['現在服裝','上課服裝','制服'],SUP=['配戴口罩','攜帶上課用具','攜帶考試用具','餐廳內請勿交談','注意秩序'],ACT=['早點名','晚點名','上餐廳','上課集合','中隊集合'],LV=['事假','病假','喪假'],DF=['桌面雜亂','未放PASS card'],RZ=['公差','廁所','動態不明'];
+const R0=()=>({k:0,z:0,ti:'',nm:'',date:today(),act:'',actc:'',hr:'',mn:'',end:'集合完畢',endc:'',loc:'',locc:'',rain:0,top:[],tpc:[],ev:[],nb:[],td:0,jk:'',tj:'',sup:[],supc:''});
+const tt=m=>{let e=$('#tt');if(!e){e=document.createElement('div');e.id='tt';e.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14284b;color:#fff;padding:10px 18px;border-radius:99px;z-index:30';document.body.appendChild(e)}e.textContent=m;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2000)};
+function setAct(a){const r=R,h=new Date().getHours(),T=(x,y)=>{r.hr=x;r.mn=y};r.act=a;
+ if(a==='上餐廳'){r.loc='餐廳';r.end='就坐完畢';if(h<10)T('07','00');else if(h<15)T('12','05');else T('18','05')}
+ else if(ACT.includes(a)){r.loc='室外隊集合場';r.end='集合完畢';if(a==='早點名')T('06','00');else if(a==='晚點名')T('21','20');else if(a==='上課集合'){if(h<12)T('07','45');else T('13','45')}}}
+function rp(){const r=R,ti=r.ti?(r.k?'見習':'')+(r.z?'值星':'')+r.ti:'';let d='';if(r.date){const x=new Date(r.date+'T00:00');d=String(x.getMonth()+1).padStart(2,'0')+'/'+String(x.getDate()).padStart(2,'0')+'（'+'日一二三四五六'[x.getDay()]+'）'}
+ const act=r.act==='自訂'?r.actc:r.act,end=r.end==='自訂'?r.endc:r.end,tm=r.hr&&r.mn?r.hr+':'+r.mn:'',loc=r.loc==='自訂'?r.locc:r.loc?r.loc+(r.loc==='室外隊集合場'&&r.rain?'（遇雨至室內）':''):'';
+ const cl=TOP.filter(x=>r.top.includes(x));if(r.tpc.length)cl.push('TPC'+TPC.filter(x=>x!=='外套'&&r.tpc.includes(x)).join('')+(r.tpc.includes('外套')?'加穿外套'+(r.jk==='翻領'?'（翻領）':''):''));if(r.ev.length)cl.push('everlast'+EV.filter(x=>r.ev.includes(x)).join(''));if(r.nb.length)cl.push('NBA'+NB.filter(x=>r.nb.includes(x)).join(''));if(r.td)cl.push('隊服外套'+(r.tj==='翻領'?'（翻領）':''));
+ const sp=SUP.filter(x=>r.sup.includes(x));if(r.supc.trim())sp.push(r.supc);
+ const miss=[['職稱',r.ti],['報告人',r.nm],['日期',d],['動作',act],['時間',tm],['地點',loc],['服裝',cl.length]].filter(x=>!x[1]).map(x=>x[0]);
+ return{miss,t:`${ti} ${r.nm} 報告：\n${d}${act}\n時間：${tm}${end}\n地點：${loc}\n服裝：${cl.join('、')}`+(sp.length?`\n補充：${sp.join('、')}`:'')}}
+const pv=()=>{const e=$('#pv');if(e&&R)e.textContent=rp().t};
+function rptv(){if(!R){R=R0();const c=ctx(),x=c.rs.find(r=>FULL.includes(r.role))||c.rs[0]||{};R.ti=x.role||'';R.nm=me.name}
+ const r=R,ch=(v,on,a,x)=>`<button class='ch${on?' on':''}' data-a='${a}' data-x='${x}'>${v}</button>`,tg=(l,k,arr)=>`<div class='mu'>${l}</div><div class='chs'>${arr.map(v=>ch(v,r[k].includes(v),'xt',k+'|'+v)).join('')}</div>`,
+ sel=(k,a)=>`<select data-r='${k}'>${opts(a.map(v=>[v,v||'請選擇']),r[k])}</select>`,two=n=>Array.from({length:n},(_,i)=>String(i).padStart(2,'0')),
+ inp=(k,p)=>`<input data-r='${k}' placeholder='${p}' value='${esc(r[k])}'>`;
+ const rl=ctx().rs.map(x=>x.role);
+ return`<div class='f'><button class='btn s' data-a='xhs'>歷史紀錄</button><button class='btn s' data-a='xre'>重新填寫</button><button class='btn s' data-a='xcl'>清空表單</button></div><div class='two'><div class='card'>
+<b>職稱 *</b><input data-r='ti' list='rl' value='${esc(r.ti)}'><datalist id='rl'>${rl.map(x=>`<option value='${esc(x)}'>`).join('')}</datalist><div class='chs' style='margin-top:6px'>${ch('見習',r.k,'xk','k')}${ch('值星',r.z,'xk','z')}</div>
+<b>報告人 *</b>${inp('nm','姓名')}<b>日期 *</b><input type='date' data-r='date' value='${r.date}'>
+<b style='display:block;margin-top:10px'>動作 *</b>${sel('act',['',...ACT,'自訂'])}${r.act==='自訂'?inp('actc','請輸入動作'):''}
+<b style='display:block;margin-top:10px'>時間 *（24小時制）</b><div class='f'><select data-r='hr'>${opts([['','時'],...two(24).map(v=>[v,v])],r.hr)}</select><select data-r='mn'>${opts([['','分'],...two(60).map(v=>[v,v])],r.mn)}</select><select data-r='end'>${opts(['集合完畢','就坐完畢','自訂'].map(v=>[v,v]),r.end)}</select></div>${r.end==='自訂'?inp('endc','請輸入文字'):''}
+<b style='display:block;margin-top:10px'>地點 *</b>${sel('loc',['','室外隊集合場','餐廳','自訂'])}${r.loc==='室外隊集合場'?`<div class='chs' style='margin-top:6px'>${ch('遇雨至室內',r.rain,'xk','rain')}</div>`:''}${r.loc==='自訂'?inp('locc','請輸入地點'):''}
+<b style='display:block;margin:10px 0 4px'>服裝 *</b><div class='chs'>${TOP.map(v=>ch(v,r.top.includes(v),'xt','top|'+v)).join('')}${ch('隊服外套',r.td,'xk','td')}</div>${tg('TPC','tpc',TPC)}${tg('everlast','ev',EV)}${tg('NBA','nb',NB)}
+<b>補充</b><div class='chs'>${SUP.map(v=>ch(v,r.sup.includes(v),'xt','sup|'+v)).join('')}</div>${inp('supc','自訂補充（選填）')}</div>
+<div class='card pvc'><b>報告詞預覽</b><pre id='pv' style='white-space:pre-wrap;font:inherit;font-size:18px;margin:8px 0 0'>${esc(rp().t)}</pre></div></div><div class='bar'><button class='btn' data-a='xcp'>複製報告詞</button></div>`}
+document.addEventListener('input',e=>{const k=e.target.dataset.r;if(!k||!R)return;R[k]=e.target.value;pv()});
+document.addEventListener('change',e=>{const k=e.target.dataset.r,c=e.target.dataset.c;if(c){CK.date=e.target.value||today();CK.room=null;render();return}if(!k||!R)return;const v=e.target.value;if(k==='act')setAct(v);else R[k]=v;if(['act','loc','end','date'].includes(k))render();else pv()});
+const lvs=d=>{const o={};Object.values(S.att).forEach(a=>{if(a.date!==d||!a.recs)return;Object.entries(a.recs).forEach(([sn,r])=>{if(LV.includes(r.s))(o[sn]=o[sn]||[]).push(r.s+'·'+a.type.replace('點名',''))})});return o};
+const resi=no=>stus().filter(s=>s.cls!=='F'&&s.room===no).sort((a,b)=>(a.bed||0)-(b.bed||0)),ckk=no=>CK.date+'_'+no,crc=no=>CR[ckk(no)]||(S.ck[ckk(no)]||{}).recs||{};
+function chk(){const rooms=Object.values(S.room).sort((a,b)=>a.no-b.no);
+ if(CK.room==null){const dn=Object.values(S.ck).filter(x=>x.date===CK.date),out=dn.reduce((a,x)=>a+Object.values(x.recs).filter(r=>r.in===0).length,0),df=dn.reduce((a,x)=>a+Object.values(x.recs).reduce((b,r)=>b+(r.d||[]).length,0),0),sc=(l,v)=>`<div class='card' style='margin:0'><div class='mu'>${l}</div><div class='n'>${v}</div></div>`;
+  let h=`<input type='date' data-c='1' value='${CK.date}'><div class='g' style='margin:8px 0'>${sc('已查寢室',dn.length+'/'+rooms.length)}<div class='card' data-a='nl' style='margin:0;cursor:pointer'><div class='mu'>不在床位（點選填寫）</div><div class='n'>${out}</div></div>${sc('缺失項目',df)}</div>`;
+  ['1F','2F',''].forEach(l=>{const L=rooms.filter(r=>(r.loc||'')===l);if(!L.length)return;h+=`<h2>${l||'其他'}</h2><div class='g'>`+L.map(r=>{const d=S.ck[CK.date+'_'+r.no],o=d?Object.values(d.recs).filter(x=>x.in===0).length:0;return`<div class='card' data-a='co' data-x='${r.no}' style='cursor:pointer;margin:0'><b>第${r.no}寢</b> <span class='tag ${d?'ok':'wa'}'>${d?'已查':'未查'}</span><div class='mu'>住 ${resi(r.no).length} 人</div><div>不在床位 <b>${o}</b></div></div>`}).join('')+'</div>'});
+  return h+(rooms.length?'':`<div class='card'>尚未建立寢室</div>`)}
+ const no=CK.room,rs=resi(no),rc=crc(no),lv=lvs(CK.date),nin=rs.filter(s=>(rc[s.sn]||{}).in===0).length;
+ return`<div class='f' style='align-items:center'><h2 style='flex:2;margin:0'>第${no}寢　${CK.date}</h2><button class='btn s' data-a='cb'>返回</button></div><div class='card' style='margin-top:8px'>應到 <b>${rs.length}</b>｜在床位 <b>${rs.length-nin}</b>｜不在床位 <b>${nin}</b></div>`+(rs.map(s=>{const r=rc[s.sn]||{in:1},d=r.d||[];return`<div class='row'><div class='nm'>${esc(s.name)}<small>${s.bed||'—'}床｜${pad(s.sn)}</small></div>${(lv[s.sn]||[]).map(t=>`<span class='tag wa'>請假 ${t}</span>`).join(' ')}<div class='bt' style='grid-template-columns:1fr 1fr'><button class='m ${r.in===1?'on ok':''}' data-a='ck' data-x='${no}|${s.sn}|1'>在床位</button><button class='m ${r.in===0?'on bd':''}' data-a='ck' data-x='${no}|${s.sn}|0'>不在床位</button></div>${r.in===0?`<div class='chs' style='margin:8px 0 0'>${RZ.map(x=>`<button class='ch ${r.rs===x?'on':''}' data-a='rz' data-x='${no}|${s.sn}|${x}'>${x}</button>`).join('')}</div>`:''}<div class='chs' style='margin:8px 0 0'>${DF.map((x,i)=>`<button class='ch ${d.includes(x)?'on':''}' data-a='cd' data-x='${no}|${s.sn}|${i}'>${x}</button>`).join('')}</div></div>`}).join('')||`<div class='card'>此寢尚無入住學生</div>`)+`<div class='bar'><button class='btn' data-a='cks'>儲存查寢紀錄</button></div>`}
+// ---- audit / tasks / control / log
+const REV={};for(const k in COL)REV[COL[k]]=k;
+const ENT={students:'人員',cadre:'幹部',attendance:'點名',inspections:'檢查',rooms:'寢室',duties:'公差',tasks:'交辦',controls:'列管',ctlcats:'列管類別',transfers:'異動'};
+const canA=c=>me&&(me.admin||c.rs.some(r=>['實習中隊長','實習訓導'].includes(r.role)));
+function lg(act,c,id,o,n){if(c==='logs'||c==='reports'||!me||!db0)return;const j=v=>v==null?null:JSON.stringify(v).slice(0,1500);db0.collection('logs').add({ts:Date.now(),by:me.admin?'系統管理者(455000)':me.name+'('+pad(me.sn)+')',act,ent:ENT[c]||c,eid:String(id),old:j(o),new:j(n)}).catch(()=>{})}
+function wrapDb(d){return{doc(p){const r=d.doc(p),[c,id]=p.split('/'),old=()=>S[REV[c]]&&S[REV[c]][id];return{set:async x=>{const o=old();await r.set(x);lg(o?'修改':'新增',c,id,o,x)},update:async x=>{const o=old();await r.update(x);lg('修改',c,id,o,x)},delete:async()=>{const o=old();await r.delete();lg('刪除',c,id,o)}}},collection(c){const r=d.collection(c);return{add:async x=>{const q=await r.add(x);lg('新增',c,q.id,null,x);return q}}}}}
+function task(){const L=Object.values(S.tk).filter(x=>!RF.ts||x.status===RF.ts).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+ return'<div class="f"><button class="btn" data-a="tn">新增交辦事項</button><select data-m="tsf">'+opts([['','全部狀態'],['待辦','待辦'],['進行中','進行中'],['已完成','已完成']],RF.ts)+'</select></div><div style="height:8px"></div>'+(L.map(x=>{const s=S.st[x.as],od=x.due&&x.due<today()&&x.status!=='已完成';return'<div class="card"><b>'+esc(x.title)+'</b> <span class="tag '+(x.status==='已完成'?'ok':od?'bd':'wa')+'">'+(od?'逾期｜':'')+x.status+'</span><div>'+esc(x.desc||'')+'</div><div class="mu">'+(x.due?'期限 '+x.due+'｜':'')+'承辦 '+(s?esc(s.name)+'（'+cn(s.cls)+'）':'未指定')+'｜交辦 '+esc(x.by)+'｜'+fmt(x.ts)+'</div><div class="f" style="margin-top:6px">'+['待辦','進行中','已完成'].filter(t=>t!==x.status).map(t=>'<button class="btn s" data-a="tst" data-x="'+x.id+'|'+t+'">'+(t==='已完成'?'標記完成':'改為'+t)+'</button>').join('')+'</div></div>'}).join('')||'<div class="card">尚未建立</div>')}
+function ctl(){const cats=Object.values(S.cc).sort((a,b)=>a.order-b.order),all=Object.values(S.ct),on=all.filter(x=>x.status==='列管中'),L=all.filter(x=>(!RF.cs||x.status===RF.cs)&&(!RF.cc||x.cat===RF.cc)).sort((a,b)=>b.start.localeCompare(a.start));
+ return'<div class="g"><div class="card"><div class="mu">有效列管人數</div><div class="n">'+new Set(on.map(x=>x.sn)).size+'</div></div>'+cats.filter(c=>c.active!==false).map(c=>'<div class="card"><div class="mu">'+esc(c.name)+'</div><div class="n">'+on.filter(x=>x.cat===c.id).length+'</div></div>').join('')+'</div><div class="f" style="margin:8px 0"><button class="btn" data-a="ctn">新增列管</button><button class="btn s" data-a="ctc">類別管理</button></div><div class="f"><select data-m="cfs">'+opts([['','全部狀態'],['列管中','列管中'],['已解除','已解除'],['已結案','已結案']],RF.cs)+'</select><select data-m="cfc"><option value="">全部類別</option>'+opts(cats.map(c=>[c.id,c.name]),RF.cc)+'</select></div>'+(L.map(x=>{const s=S.st[x.sn]||{name:'?'};return'<div class="card" data-a="ctd" data-x="'+x.id+'" style="cursor:pointer;margin-top:8px"><b>'+esc(s.name)+'</b> <span class="mu">'+pad(x.sn)+'｜'+(x.cls?cn(x.cls):'')+'</span> <span class="tag">'+esc((S.cc[x.cat]||{}).name)+'</span> <span class="tag '+(x.status==='列管中'?'bd':'ok')+'">'+x.status+'</span><div class="mu">'+x.start+(x.end?' → '+x.end:'')+'</div></div>'}).join('')||'<div class="card" style="margin-top:8px">尚未建立</div>')}
+function logv(){const L=Object.values(S.lg).sort((a,b)=>b.ts-a.ts);return'<div class="mu">最近 '+L.length+' 筆（點選列可看異動前後內容）</div><div class="card tw"><table><tr><th>時間</th><th>操作者</th><th>操作</th><th>項目</th><th>編號</th></tr>'+(L.map(x=>'<tr data-a="lgd" data-x="'+x.id+'"><td>'+fmt(x.ts)+'</td><td>'+esc(x.by)+'</td><td>'+esc(x.act)+'</td><td>'+esc(x.ent)+'</td><td>'+esc(x.eid)+'</td></tr>').join('')||'<tr><td colspan=5>尚無紀錄</td></tr>')+'</table></div>'}
+// ---- actions
+const A={cl(){M('')},yes(){const f=PEND;M('');f&&f()},nav(x){view=x;D.cls=null;render();scrollTo(0,0)},out(){me=null;window.noauto=1;try{localStorage.removeItem('a')}catch(e){};render()},tog(){mode=mode==='bz'?'full':'bz';D.cls=null;render()},
+ login(){const e=tryLogin($('#acct').value.trim());window.noauto=0;e?$('#le').textContent=e:(lg('登入','登入',String(me.sn)),render())},
+ ty(x){D.type=x;render()},oc(x){D.cls=+x||x;render()},bk(){D.cls=null;render()},
+ all(x){const r={};cs(D.cls!=null?D.cls:ctx().bz.cls).forEach(s=>r[s.sn]=recs(x)[s.sn]||{s:'實到'});DR[x]=r;render()},
+ mk(x){const[k,sn,s]=x.split('|');if(s==='未到'){const o=(recs(k)[sn]||{}).n||'';M('<h3>未到</h3><textarea id="rsn" rows="3" placeholder="請輸入未到原因" style="font-size:18px">'+esc(o)+'</textarea><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="mk2" data-x="'+k+'|'+sn+'">確定</button></div>');return}
+  DR[k]=Object.assign({},recs(k),{[sn]:{s}});render()},
+ mk2(x){const[k,sn]=x.split('|'),n=$('#rsn').value.trim();if(!n){$('#rsn').style.borderColor='var(--bd)';return}DR[k]=Object.assign({},recs(k),{[sn]:{s:'未到',n}});M('');render()},
+ sub(x){const[k,c]=x.split('|'),cl=isNaN(c)?c:+c,st=cs(cl),rc=recs(k),miss=st.filter(s=>!rc[s.sn]).length;if(miss)return toast('還有 '+miss+' 人尚未填寫');
+  ask('提交'+cn(cl)+'點名？',async()=>{try{const o={};st.forEach(s=>o[s.sn]=rc[s.sn]);await db.doc('attendance/'+k).set({date:D.date,type:D.type,cls:cl,recs:o,state:'submitted',by:me.name,at:Date.now(),reason:''});delete DR[k];toast('已提交')}catch(e){toast('提交失敗：'+e.message)}})},
+ cor(x){DR[x]=Object.assign({},recs(x));render()},
+ async cf1(k){const a=S.att[k];await db.doc('attendance/'+k).update({state:'confirmed',by2:me.name,at2:Date.now()})},
+ rt(k){M('<h3>退回原因</h3><textarea id="rsn" rows="3"></textarea><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn r" data-a="rt2" data-x="'+k+'">退回</button></div>')},
+ async rt2(k){const r=$('#rsn').value.trim();if(!r)return;await db.doc('attendance/'+k).update({state:'returned',reason:r});M('')},
+ sd(sn){const s=S.st[sn],h=[];Object.values(S.att).forEach(a=>{const r=a.recs&&a.recs[sn];if(r&&r.s!=='實到')h.push([a.date,a.type,r.s,r.n||''])});h.sort().reverse();
+  M('<h3>'+esc(s.name)+' '+pad(s.sn)+'</h3><p>'+cn(s.cls)+'｜'+sqn[sqOf(s.cls)]+'｜'+s.prof+'教授班｜寢室 '+(s.cls==='F'?'—':(s.room||'未分配')+(s.bed?'／'+s.bed+'床':''))+'</p><p>幹部：'+(rolesOf(s.sn).map(r=>r.role).join('、')||'無')+'</p><b>出缺勤（非實到）</b>'+(h.slice(0,30).map(r=>'<div>'+r.join(' ')+'</div>').join('')||'<div class="mu">無</div>')+'<div class="f" style="margin-top:10px"><button class="btn s" data-a="cl">關閉</button><button class="btn" data-a="sf" data-x="'+sn+'">編輯</button></div>')},
+ sf(sn){const s=S.st[sn]||{};M('<h3>'+(sn?'編輯人員':'新增人員')+'</h3>學號（1~250）<input id="f1" type="number" value="'+(s.sn||'')+'"'+(sn?' disabled':'')+'>姓名<input id="f2" value="'+esc(s.name||'')+'">建制班<select id="f3">'+clsOpts(s.cls||1)+'</select><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="ss" data-x="'+(sn||'')+'">儲存</button></div>')},
+ async ss(sn){const n=+$('#f1').value,name=$('#f2').value.trim(),v=$('#f3').value,cls=v==='F'?'F':+v;if(!(n>=1&&n<=250)||!name)return toast('學號(1~250)與姓名必填');if(!sn&&S.st[n])return toast('學號已存在');const o=S.st[n];
+  await db.doc('students/'+n).set({sn:n,name,cls,prof:prof(n),room:cls==='F'?null:o?o.room||null:null,bed:cls==='F'?null:o?o.bed||null:null,ct:o?o.ct:Date.now(),at:Date.now()});if(o&&o.cls!==cls)await db.collection('transfers').add({sn:n,old:o.cls,new:cls,by:me.name,at:Date.now()});M('');},
+ ex(){dl_('人員總名冊.csv','學號,姓名,性別,教授班,建制班,區隊,寢室,床位\n'+stus().map(s=>[pad(s.sn),s.name,s.cls==='F'?'女':'男',s.prof,cn(s.cls),sqn[sqOf(s.cls)],s.cls==='F'?'':s.room||'',s.cls==='F'?'':s.bed||''].join(',')).join('\n'))},
+ im(){IMP=null;M('<h3>匯入名冊</h3><div class="mu">CSV 欄位：學號,姓名,建制班（1~20 或 女生建）。Excel 請先另存為 CSV。教授班依學號自動帶入。</div><button class="btn s" data-a="tpl" style="margin:6px 0">下載範本</button><input type="file" accept=".csv,text/csv" data-m="file"><textarea id="ct" rows="5" placeholder="或貼上 CSV 內容"></textarea><div id="pv"></div><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="pr">預覽</button></div>')},
+ tpl(){dl_('名冊匯入範本.csv','學號,姓名,建制班\n')},
+ pr(){const R=csv($('#ct').value);if(R.length<2)return $('#pv').innerHTML='<p style="color:var(--bd)">沒有資料</p>';const H=R[0].map(x=>x.trim()),ix=k=>H.findIndex(h=>h.includes(k));const i1=ix('學號'),i2=ix('姓名'),i3=ix('班');if(i1<0||i2<0||i3<0)return $('#pv').innerHTML='<p style="color:var(--bd)">缺少欄位：學號／姓名／建制班</p>';
+  const rows=[],er=[],seen={};R.slice(1).forEach((r,i)=>{let sn=String(r[i1]||'').replace(/\D/g,'');if(sn.length===6&&sn.startsWith('455'))sn=sn.slice(3);sn=+sn;const name=(r[i2]||'').trim(),v=(r[i3]||'').trim(),m=v.match(/\d+/),cls=/女生/.test(v)?'F':m&&+m[0]>=1&&+m[0]<=20?+m[0]:null,L=i+2;
+   if(!(sn>=1&&sn<=250))er.push('第'+L+'列：學號無效');else if(seen[sn])er.push('第'+L+'列：學號重複');else if(!name)er.push('第'+L+'列：缺少姓名');else if(!cls)er.push('第'+L+'列：班級無效');else{seen[sn]=1;rows.push({sn,name,cls})}});
+  IMP=rows;const nw=rows.filter(r=>!S.st[r.sn]).length;$('#pv').innerHTML='<p>新增 '+nw+'｜更新 '+(rows.length-nw)+'｜錯誤 '+er.length+'</p>'+er.slice(0,20).map(e=>'<div style="color:var(--bd)">'+e+'</div>').join('')+(rows.length?'<button class="btn" data-a="imp" style="width:100%;margin:8px 0">確認匯入 '+rows.length+' 筆</button>':'')},
+ async imp(){let a=0,u=0,f=0;for(const r of IMP){try{const o=S.st[r.sn];await db.doc('students/'+r.sn).set({sn:r.sn,name:r.name,cls:r.cls,prof:prof(r.sn),room:r.cls==='F'?null:o?o.room||null:null,bed:r.cls==='F'?null:o?o.bed||null:null,ct:o?o.ct:Date.now(),at:Date.now()});o?u++:a++}catch(e){f++}}toast('完成：新增 '+a+'、更新 '+u+'、失敗 '+f)},
+ cf(){M('<h3>新增幹部任職</h3>學號<input id="c1" type="number" placeholder="例如 12">職務<select id="c2">'+opts(ROLES.map(r=>[r,r]))+'</select>班級（僅班長）<select id="c3">'+clsOpts(1)+'</select><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="cs">儲存</button></div>')},
+ async cs(){const sn=+$('#c1').value,r=$('#c2').value,v=$('#c3').value;if(!S.st[sn])return toast('查無此學號');const cls=r==='實習班長'?(v==='F'?'F':+v):null;if(r==='實習中隊長'&&Object.values(S.cad).some(c=>c.role===r&&c.status==='現任'))return toast('現任中隊長已存在，請先卸任');await db.collection('cadre').add({sn,role:r,cls,status:'現任',at:Date.now()});M('')},
+ cx(id){ask('確認卸任？（歷史保留）',()=>db.doc('cadre/'+id).update({status:'卸任',end:Date.now()}))},
+ dn(){M('<h3>新增公差類別</h3><input id="d1" placeholder="類別名稱"><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="dn2">儲存</button></div>')},
+ async dn2(){const n=$('#d1').value.trim();if(!n)return;await db.collection('duties').add({name:n,order:Date.now(),active:true,members:[]});M('')},
+ async dseed(){const L=['班代','副班代','文書','美工','修繕','攝影','收發信','防疫','醫務室','食安','用膳調查','帶操','長官桌'];for(let i=0;i<L.length;i++)await db.collection('duties').add({name:L[i],order:i,active:true,members:[]})},
+ dt(id){db.doc('duties/'+id).update({active:S.duty[id].active===false})},
+ dm(id){M('<h3>'+esc(S.duty[id].name)+'：加入人員</h3><input id="d2" type="number" placeholder="學號"><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="dm2" data-x="'+id+'">加入</button></div>')},
+ async dm2(id){const sn=+$('#d2').value;if(!S.st[sn])return toast('查無此學號');const m=S.duty[id].members||[];if(m.includes(sn))return toast('已在名單');await db.doc('duties/'+id).update({members:m.concat(sn)});M('')},
+ dr(x){const[id,sn]=x.split('|');db.doc('duties/'+id).update({members:S.duty[id].members.filter(m=>m!=+sn)})},
+ rn(){M('<h3>寢室</h3>寢室編號<input id="r1" type="number">床位數<input id="r2" type="number"><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="rn2">儲存</button></div>')},
+ async rn2(){const no=+$('#r1').value,b=+$('#r2').value;if(!no||b<1)return toast('請填寫編號與床位數');const mx=Math.max(0,...stus().filter(s=>s.room===no).map(s=>s.bed||0));if(b<mx)return toast('已有人住在第'+mx+'床，床位數不可小於此值');await db.doc('rooms/'+no).set({no,beds:b,loc:no<=10?'1F':no<=20?'2F':''});M('')},
+ bd(x){const[r,b]=x.split('|').map(Number),o=stus().find(s=>s.cls!=='F'&&s.room===r&&s.bed===b);
+  if(o)return M('<h3>第'+r+'寢 '+b+'床</h3><p>'+esc(o.name)+'</p><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn r" data-a="bm" data-x="'+o.sn+'">移除住戶</button></div>');
+  M('<h3>第'+r+'寢 '+b+'床</h3><select id="b1">'+opts(stus().filter(s=>s.cls!=='F').map(s=>[s.sn,pad(s.sn)+' '+s.name+(s.room?'（現住'+s.room+'寢）':'')]))+'</select><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="bs" data-x="'+x+'">分配</button></div>')},
+ async bs(x){const[r,b]=x.split('|').map(Number),sn=+$('#b1').value;if(!sn)return;if(stus().some(s=>s.cls!=='F'&&s.room===r&&s.bed===b))return toast('床位已被使用');await db.doc('students/'+sn).update({room:r,bed:b,at:Date.now()});await db.collection('transfers').add({sn,room:r,bed:b,by:me.name,at:Date.now()});M('')},
+ async bm(sn){await db.doc('students/'+sn).update({room:null,bed:null});M('')},
+ it(x){IF.t=x;render()},
+ mh(x){const[sn,k,v]=x.split('|');IF.mk[sn]=Object.assign({},IF.mk[sn],{[k]:+v});render()},mi(x){const[i,v]=x.split('|');IF.r[i].ok=+v;render()},
+ async isv(){const ts=Date.now(),b={ts,date:today(),by:me.name,at:ts};let o;
+  if(IF.t==='服'){const st=cs(IF.cls);if(!st.length)return toast('此班尚無人員');const items=[];st.forEach(s=>{const m=IF.mk[s.sn]||{};[['h','頭髮'],['u','制服']].forEach(([k,n])=>items.push({sn:s.sn,name:s.name,item:n,ok:m[k]!==0,n:m[k]===0?m.n||'':''}))});o={type:'服儀',squad:IF.sq,cls:IF.cls,room:null,items}}
+  else if(IF.t==='內務'){if(!IF.room)return toast('請選擇寢室');o={type:'內務',room:+IF.room,items:['寢室','盥洗室'].map(i=>({item:i,ok:!!IF.r[i].ok,n:IF.r[i].ok?'':IF.r[i].n}))}}
+  else{if(!IF.room||!IF.desc.trim())return toast('請選擇寢室並填寫缺失內容');o={type:'公共',room:+IF.room,items:[{item:'公共區域整潔',ok:false,n:IF.desc.trim()}],desc:IF.desc.trim(),claim:'待認領'}}
+  o.defects=o.items.filter(i=>!i.ok).length;await db.collection('inspections').add(Object.assign(b,o));IF.mk={};IF.desc='';IF.r={寢室:{ok:1,n:''},盥洗室:{ok:1,n:''}};toast('已建立檢查紀錄')},
+ cl2(id){const x=S.ins[id],me_=S.st[me.sn];if(!me.admin&&!(me_&&me_.room===x.room))return toast('須由第'+x.room+'寢人員認領');ask('認領第'+x.room+'寢？',()=>db.doc('inspections/'+id).update({claim:'已認領',claimBy:me.name,claimAt:Date.now()}))},
+ tn(){M('<h3>新增交辦事項</h3>事項<input id="t1">內容<textarea id="t2" rows="3"></textarea>期限<input id="t3" type="date">承辦人學號（選填）<input id="t4" type="number"><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="tn2">儲存</button></div>')},
+ async tn2(){const t=$('#t1').value.trim(),as=+$('#t4').value||null;if(!t)return toast('請填寫事項');if(as&&!S.st[as])return toast('查無此學號');await db.collection('tasks').add({title:t,desc:$('#t2').value.trim(),due:$('#t3').value,as,status:'待辦',by:me.name,ts:Date.now()});M('')},
+ tst(x){const[id,s]=x.split('|');return db.doc('tasks/'+id).update({status:s,doneAt:s==='已完成'?Date.now():null})},
+ ctc(){const c=Object.values(S.cc).sort((a,b)=>a.order-b.order);M('<h3>列管類別</h3>'+(c.map(x=>'<div class="f" style="align-items:center"><span style="flex:3">'+esc(x.name)+(x.active===false?'（停用）':'')+'</span><button class="btn s" data-a="cct" data-x="'+x.id+'">'+(x.active===false?'啟用':'停用')+'</button></div>').join('')||'<div class="mu">尚無類別</div>')+(c.length?'':'<button class="btn s" data-a="ccs" style="width:100%;margin:6px 0">建立初始類別（抽菸、其他）</button>')+'<input id="cc1" placeholder="新增類別名稱"><div class="f"><button class="btn s" data-a="cl">關閉</button><button class="btn" data-a="cca">新增</button></div>')},
+ async cca(){const n=$('#cc1').value.trim();if(!n)return;await db.collection('ctlcats').add({name:n,order:Date.now(),active:true});M('')},
+ async ccs(){await db.collection('ctlcats').add({name:'抽菸',order:1,active:true});await db.collection('ctlcats').add({name:'其他',order:2,active:true});M('')},
+ cct(id){return db.doc('ctlcats/'+id).update({active:S.cc[id].active===false}).then(()=>M(''))},
+ ctn(){const c=Object.values(S.cc).filter(x=>x.active!==false).sort((a,b)=>a.order-b.order);if(!c.length)return toast('請先到「類別管理」建立列管類別');M('<h3>新增列管</h3>學號<input id="n1" type="number">類別<select id="n2">'+opts(c.map(x=>[x.id,x.name]))+'</select>開始日期<input id="n3" type="date" value="'+today()+'">事由<textarea id="n4" rows="3"></textarea>負責幹部學號（選填）<input id="n5" type="number"><div class="f"><button class="btn s" data-a="cl">取消</button><button class="btn" data-a="ctn2">儲存</button></div>')},
+ async ctn2(){const sn=+$('#n1').value,s=S.st[sn],ow=+$('#n5').value||null,r=$('#n4').value.trim();if(!s)return toast('查無此學號');if(!r)return toast('請填寫事由');if(ow&&!S.st[ow])return toast('查無負責幹部學號');await db.collection('controls').add({sn,cls:s.cls,sq:sqOf(s.cls),cat:$('#n2').value,start:$('#n3').value||today(),reason:r,owner:ow,status:'列管中',end:null,fu:[],by:me.name,ts:Date.now(),at:Date.now()});M('')},
+ ctd(id){const x=S.ct[id],s=S.st[x.sn]||{name:'?'},o=S.st[x.owner];M('<h3>'+esc(s.name)+'｜'+esc((S.cc[x.cat]||{}).name)+'</h3><span class="tag '+(x.status==='列管中'?'bd':'ok')+'">'+x.status+'</span><p>開始 '+x.start+(x.end?'，結束 '+x.end:'')+'<br>負責幹部：'+(o?esc(o.name):'未指定')+'</p><b>事由</b><p>'+esc(x.reason)+'</p><b>追蹤紀錄</b>'+((x.fu||[]).map(f=>'<div style="border-top:1px solid var(--ln);padding:6px 0"><span class="mu">'+f.d+'｜'+esc(f.by)+'</span><br>'+esc(f.t)+'</div>').join('')||'<div class="mu">尚無</div>')+'<textarea id="ct1" rows="2" placeholder="新增追蹤紀錄"></textarea><button class="btn" data-a="ctf" data-x="'+id+'" style="width:100%">新增追蹤</button><div class="f" style="margin-top:8px"><button class="btn s" data-a="cl">關閉</button>'+(x.status==='列管中'?'<button class="btn s" data-a="cts" data-x="'+id+'|已解除">解除列管</button><button class="btn s" data-a="cts" data-x="'+id+'|已結案">結案</button>':'')+'</div>')},
+ async ctf(id){const t=$('#ct1').value.trim();if(!t)return;await db.doc('controls/'+id).update({fu:(S.ct[id].fu||[]).concat({d:today(),t,by:me.name}),at:Date.now()});M('')},
+ cts(x){const[id,s]=x.split('|');ask('確認'+s+'？（歷史保留）',()=>db.doc('controls/'+id).update({status:s,end:today(),at:Date.now()}))},
+ lgd(id){const x=S.lg[id],p=v=>'<pre style="white-space:pre-wrap;word-break:break-all">'+esc(v||'—')+'</pre>';M('<h3>'+x.act+'：'+x.ent+'</h3><div class="mu">'+fmt(x.ts)+'｜'+esc(x.by)+'｜'+esc(x.eid)+'</div><b>異動前</b>'+p(x.old)+'<b>異動後</b>'+p(x.new)+'<button class="btn" data-a="cl" style="width:100%">關閉</button>')},
+ xt(x){const[k,v]=x.split('|'),a=R[k],on=a.includes(v);R[k]=on?a.filter(y=>y!==v):a.concat(v);if(k==='tpc'&&v==='外套'){if(on)R.jk='';else M(`<h3>加穿外套是否翻領？</h3><div class='f'><button class='btn' data-a='xj' data-x='翻領'>翻領</button><button class='btn s' data-a='xj' data-x='不翻領'>不翻領</button></div>`)}render()},
+ xj(x){const[k,v]=x.includes('|')?x.split('|'):['jk',x];R[k]=v;M('');render()},xk(k){R[k]=R[k]?0:1;if(k==='td'){if(R.td)M(`<h3>隊服外套是否翻領？</h3><div class='f'><button class='btn' data-a='xj' data-x='tj|翻領'>翻領</button><button class='btn s' data-a='xj' data-x='tj|不翻領'>不翻領</button></div>`);else R.tj=''}render()},
+ xcl(){R=R0();render()},xre(){R=Object.assign(R0(),{k:R.k,z:R.z,ti:R.ti,nm:R.nm});render()},
+ async xcp(){const o=rp();if(o.miss.length)return tt('請填寫：'+o.miss.join('、'));let ok=0;try{await navigator.clipboard.writeText(o.t);ok=1}catch(e){const a=document.createElement('textarea');a.value=o.t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e2){}a.remove()}
+  if(ok){tt('複製成功');db.collection('reports').add({u:me.sn,ts:Date.now(),f:JSON.parse(JSON.stringify(R))}).catch(()=>{})}else tt('複製失敗，請長按預覽文字手動複製')},
+ xhs(){const L=Object.values(S.rp).filter(x=>x.u===me.sn).sort((a,b)=>b.ts-a.ts).slice(0,20);M(`<h3>歷史紀錄</h3>${L.map(x=>`<div class='f' style='align-items:center;border-top:1px solid var(--ln);padding:6px 0'><span style='flex:3'>${fmt(x.ts)}｜${esc(x.f.act==='自訂'?x.f.actc:x.f.act)} ${x.f.hr||''}:${x.f.mn||''}</span><button class='btn s' data-a='xld' data-x='${x.id}'>載入</button></div>`).join('')||'<div class=mu>尚無紀錄</div>'}<button class='btn' data-a='cl' style='width:100%;margin-top:8px'>關閉</button>`)},
+ xld(id){R=Object.assign(R0(),JSON.parse(JSON.stringify(S.rp[id].f)));M('');render()},
+ co(x){CK.room=+x;render();scrollTo(0,0)},cb(){CK.room=null;render()},
+ ck(x){const[no,sn,v]=x.split('|'),k=ckk(+no),o=crc(+no)[sn]||{};CR[k]=Object.assign({},crc(+no),{[sn]:v==='1'?{in:1,d:o.d||[]}:{in:0,rs:o.rs||'',n:o.n||'',h:o.h||'',d:o.d||[]}});return render();
+  const lv=(lvs(CK.date)[sn]||[]).join('、');M(`<h3>不在床位</h3>原因<input id='k1' value='${esc(o.rs||(lv?'請假：'+lv:''))}'>備註<input id='k2' value='${esc(o.n||'')}'>處理情形<textarea id='k3' rows='2'>${esc(o.h||'')}</textarea><div class='f'><button class='btn s' data-a='cl'>取消</button><button class='btn' data-a='ck2' data-x='${no}|${sn}'>確定</button></div>`)},
+ ck2(x){const[no,sn]=x.split('|'),rs=$('#k1').value.trim();if(!rs){$('#k1').style.borderColor='var(--bd)';return}const k=ckk(+no),o=crc(+no)[sn]||{};CR[k]=Object.assign({},crc(+no),{[sn]:{in:0,rs,n:$('#k2').value.trim(),h:$('#k3').value.trim(),d:o.d||[]}});M('');render()},
+ cd(x){const[no,sn,i]=x.split('|'),k=ckk(+no),o=crc(+no)[sn]||{},f=DF[i],d=(o.d||[]).includes(f)?o.d.filter(y=>y!==f):(o.d||[]).concat(f);CR[k]=Object.assign({},crc(+no),{[sn]:Object.assign({},o,{d})});render()},
+ rz(x){const[no,sn,v]=x.split('|'),k=ckk(+no),o=crc(+no)[sn]||{};CR[k]=Object.assign({},crc(+no),{[sn]:Object.assign({},o,{rs:o.rs===v?'':v})});render()},
+ nl(){const L=[];Object.values(S.ck).filter(x=>x.date===CK.date).sort((a,b)=>a.room-b.room).forEach(d=>Object.entries(d.recs).forEach(([sn,r])=>{if(r.in===0)L.push([d,sn,r])}));M(`<h3>不在床位　${CK.date}（${L.length}人）</h3>${L.map(([d,sn,r])=>`<div style='border-top:1px solid var(--ln);padding:8px 0'><b>${esc((S.st[sn]||{}).name)}</b> <span class='mu'>第${d.room}寢</span> <span class='tag ${r.rs?'ok':'wa'}'>${esc(r.rs||'未填原因')}</span><div class='mu'>備註：${esc(r.n||'—')}｜處理：${esc(r.h||'—')}</div><button class='btn s' data-a='ne' data-x='${d.room}|${sn}'>填寫／編輯</button></div>`).join('')||'<div class=mu>無</div>'}<button class='btn' data-a='cl' style='width:100%;margin-top:8px'>關閉</button>`)},
+ ne(x){const[no,sn]=x.split('|'),r=S.ck[CK.date+'_'+no].recs[sn];M(`<h3>${esc(S.st[sn].name)}　第${no}寢</h3>原因<div class='chs'>${RZ.map(v=>`<button class='ch' data-a='rf' data-x='${v}'>${v}</button>`).join('')}</div><input id='k1' value='${esc(r.rs||'')}'>備註<input id='k2' value='${esc(r.n||'')}'>處理情形<textarea id='k3' rows='2'>${esc(r.h||'')}</textarea><div class='f'><button class='btn s' data-a='nl'>返回</button><button class='btn' data-a='ne2' data-x='${x}'>儲存</button></div>`)},
+ rf(v){$('#k1').value=v},
+ ne2(x){const[no,sn]=x.split('|'),key=CK.date+'_'+no,d=S.ck[key],recs=Object.assign({},d.recs,{[sn]:Object.assign({},d.recs[sn],{rs:$('#k1').value.trim(),n:$('#k2').value.trim(),h:$('#k3').value.trim()})});return db.doc('checks/'+key).update({recs,at:Date.now()}).then(()=>M(''))},
+ cks(){const no=CK.room,rs=resi(no),rc=crc(no),o={};rs.forEach(s=>o[s.sn]=rc[s.sn]||{in:1,d:[]});return db.doc('checks/'+ckk(no)).set({date:CK.date,room:no,by:me.name,recs:o,ts:Date.now()}).then(()=>{delete CR[ckk(no)];toast('已儲存查寢紀錄')})},
+ qs(){const v=i=>$('#q'+i).value;QF={a:v(1),b:v(2),t:v(3),c:v(4),cl:v(5),r:v(6),s:v(7),p:v(8).trim()};render()}};
+function csv(t){const R=[];let r=[],c='',q=0;t=t.replace(/^\ufeff/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=0}else c+=h}else if(h==='"')q=1;else if(h===','){r.push(c);c=''}else if(h==='\n'||h==='\r'){if(h==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))R.push(r);r=[]}else c+=h}r.push(c);if(r.some(x=>x.trim()))R.push(r);return R}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a]){e.preventDefault();Promise.resolve(A[a.dataset.a](a.dataset.x,a)).catch(x=>toast('操作失敗：'+(x&&x.message||x)))}});
+document.addEventListener('input',e=>{const m=e.target.dataset.m;if(!m)return;const v=e.target.value;
+ if(m==='rq'){RF.q=v;$('#lst').innerHTML=listHtml()}else if(m==='desc')IF.desc=v;else if(m==='mn'){const k=e.target.dataset.k;IF.mk[k]=Object.assign({},IF.mk[k],{n:v})}else if(m.startsWith('rn_'))IF.r[m.slice(3)].n=v});
+document.addEventListener('change',e=>{const m=e.target.dataset.m,v=e.target.value;if(!m)return;
+ if(m==='tsf'){RF.ts=v;render()}else if(m==='cfs'){RF.cs=v;render()}else if(m==='cfc'){RF.cc=v;render()}else if(m==='rs'){RF.sq=v;RF.c='';render()}else if(m==='rc'){RF.c=v;$('#lst').innerHTML=listHtml()}else if(m==='dt'){D.date=v||today();D.type='';render()}else if(m==='rm'){IF.room=v}else if(m==='isq'){IF.sq=+v;IF.cls=SQ[+v][0];IF.mk={};render()}else if(m==='icl'){IF.cls=v==='F'?'F':+v;IF.mk={};render()}
+ else if(m==='file'&&e.target.files[0])e.target.files[0].text().then(t=>$('#ct').value=t)});
+(async()=>{try{const c=await initFb();dl=dlShim;db0=c;db=c&&wrapDb(c);if(db0)for(const k in COL)(k==='lg'?db0.collection('logs').orderBy('ts','desc').limit(200):db0.collection(COL[k])).onSnapshot(q=>{S[k]={};q.docs.forEach(d=>S[k][d.id]=Object.assign({},d.data(),{id:d.id}));ready[k]=1;tick()},e=>{ready[k]=1;err=e.message||'';tick()})}catch(e){err=String(e)}render();setTimeout(()=>{Object.keys(COL).forEach(k=>ready[k]=1);render()},10000)})();
+</script></body></html>
